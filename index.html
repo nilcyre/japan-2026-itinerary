@@ -370,7 +370,23 @@ const drawAll = () => {
 };
 setInterval(() => { if (T) { drawCd(); if (!$("v-today").hidden) drawToday(); } }, 60000);
 
-const saved = store.get();
-if (saved) load(saved, true); else showLock("");
+// 連結自動登入：網址帶 ?key=通行密語 時，用它登入，並立刻從網址列移除。
+// 密語正確才會記住；錯了就跟手動輸入錯一樣，清掉並顯示上鎖畫面。
+const start = (k) => { const saved = k || store.get(); if (saved) load(saved, true); else showLock(""); };
+if (window.google && google.script && google.script.url) {
+  google.script.url.getLocation((l) => {
+    const k = l && l.parameter && l.parameter.key;
+    if (k) { try { google.script.history.replace(null, {}, l.hash || ""); } catch (e) {} }
+    start(k ? String(k) : null);
+  });
+} else {
+  let k = null;
+  try {
+    const u = new URL(location.href);
+    k = u.searchParams.get("key");
+    if (k !== null) { u.searchParams.delete("key"); history.replaceState(null, "", u.pathname + u.search + u.hash); }
+  } catch (e) {}
+  start(k || null);
+}
 }
 </script>

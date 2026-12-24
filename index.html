@@ -291,7 +291,13 @@ const dayList = (day, live) => {
   }).join("")}</ul>`;
 };
 const hanko = s => { const [y,m,d] = s.split("-").map(Number); const w = new Date(Date.UTC(y,m-1,d)).getUTCDay(); return `<div class="hanko"><div><b>${d}</b><span>${JWK[w]}曜</span></div></div>`; };
-const dayCard = (day, live) => `<div class="card"><div class="noren"><i></i><i></i><i></i><i></i><i></i></div><div class="dh">${hanko(day.d)}<div class="tx"><h3>${md(day.d)} ${esc(day.t)}</h3><span class="base">住：${esc(baseOf(day))}</span></div></div>${day.note?`<div class="n" style="margin-bottom:6px">${link(day.note)}</div>`:""}${dayList(day, live)}</div>`;
+const dayCard = (day, live) => `<div class="card"><div class="noren"><i></i><i></i><i></i><i></i><i></i></div><div class="dh">${hanko(day.d)}<div class="tx"><h3>${md(day.d)} ${esc(day.t)}</h3><span class="base">住：${esc(baseOf(day))}</span></div></div>${day.note?`<div class="n" style="margin-bottom:6px">${link(day.note)}</div>`:""}${dayList(day, live)}${souvenirs(day.d)}</div>`;
+// 第二天起：當地名產與伴手禮（資料在 Apps Script 後端，跟行程一樣要通行密語）
+const souvenirs = date => {
+  const a = T && T.souvenirs && T.souvenirs[date];
+  if (!a) return "";
+  return `<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)"><h3>名產・伴手禮<small style="font-size:13px;color:var(--mute);font-weight:500;margin-left:8px">${esc(a.area)}</small></h3><ul class="chk">${a.items.map(i => `<li><b>${esc(i.n)}</b><br>${esc(i.d)}</li>`).join("")}</ul>${a.where ? `<p class="n" style="margin:6px 0 0">${esc(a.where)}</p>` : ""}</div>`;
+};
 
 const drawToday = () => {
   const k = tokyoNow().key, first = T.days[0]?.d, last = T.days[T.days.length-1]?.d;
